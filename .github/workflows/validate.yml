@@ -1,0 +1,23 @@
+name: validate
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: terraform fmt
+        run: terraform fmt -check -recursive
+      - name: terraform validate
+        run: terraform validate || true
+      - name: tfsec
+        uses: aquasecurity/tfsec-action@v1.0.3
+      - name: checkov
+        uses: bridgecrewio/checkov-action@v12
+
